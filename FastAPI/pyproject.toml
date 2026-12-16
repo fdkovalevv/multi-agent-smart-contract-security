@@ -1,0 +1,52 @@
+[project]
+name = "checkpoint4-api"
+version = "1.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi==0.135.1",
+    "starlette==0.52.1",
+    "anyio==4.12.1",
+    "uvicorn==0.41.0",
+    "pydantic==2.12.5",
+    "pydantic-settings==2.13.1",
+    "sqlalchemy==2.0.48",
+    "psycopg[binary]==3.3.3",
+    "alembic==1.18.4",
+    "PyJWT==2.12.1",
+    "python-multipart==0.0.22",
+    "numpy==2.0.2",
+    "pandas==2.3.3",
+    "scipy==1.13.1",
+    "scikit-learn==1.6.1",
+    "joblib==1.5.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.0.2", "httpx==0.28.1", "mypy==1.19.1", "ruff==0.15.6"]
+
+[tool.setuptools.packages.find]
+include = ["app*", "scripts*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["app", "scripts", "migrations", "tests"]
+plugins = ["pydantic.mypy"]
+disallow_untyped_defs = true
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "joblib", "pandas"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["error"]
