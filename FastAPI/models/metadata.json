@@ -1,0 +1,10 @@
+{
+  "model_name": "Calibrated Gradient Boosting",
+  "model_version": "1.0.0",
+  "threshold": 0.2,
+  "validation_macro_f1": 0.5984,
+  "test_macro_f1": 0.6269,
+  "sklearn_version": "1.6.1",
+  "dataset_sha256": "73047edbd26e6bab7cfebefa05b650f597e249eb349b8c07792dc71c72dbc459",
+  "model_sha256": "0794bdf1275f0c5423d3bf41f8903252c6a133b401d02b4cfc5dddeede54128e"
+}

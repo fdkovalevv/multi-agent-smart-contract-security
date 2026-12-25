@@ -1,0 +1,49 @@
+name: Checkpoint 4
+
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fastapi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: FastAPI
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Создать временные настройки и запустить сервис
+        run: |
+          python3 scripts/setup_env.py
+          docker compose up --build -d --wait
+          curl -fsS http://localhost:8000/health
+          docker compose exec -T api sh -c 'test "$(id -u)" != 0'
+      - name: Проверить миграции, Ruff, mypy и pytest
+        run: docker compose run --build --rm tests
+      - name: Проверить историю после пересоздания контейнеров
+        run: |
+          source .env
+          API=http://localhost:8000
+          TOKEN=$(curl -fsS "$API/auth/token" \
+            --data-urlencode "username=$DEMO_USERNAME" \
+            --data-urlencode "password=$DEMO_PASSWORD" | jq -er .access_token)
+          ID=$(curl -fsS "$API/forward" \
+            -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+            -d '{"source_code":"contract Counter { uint256 public value; }"}' | jq -er .id)
+          docker compose down
+          docker compose up -d --wait
+          curl -fsS "$API/history/$ID" -H "Authorization: Bearer $TOKEN" \
+            | jq -e --arg id "$ID" '.id == $id and (.results | length == 8)'
+      - name: Показать журналы при ошибке
+        if: failure()
+        run: docker compose logs --tail=60 api db
+      - name: Остановить тестовое окружение CI
+        if: always()
+        run: docker compose down --volumes
